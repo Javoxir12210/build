@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BuildFlow - Qurilish OS</title>
+  <script>
+    if (!localStorage.getItem('buildflow_session')) {
+      window.location.href = 'index.html';
+    }
+  </script>
+  <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS CDN (for Excel Export) -->
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <!-- jsPDF CDN (for PDF Export) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <!-- Leaflet CSS & JS (for Google Maps/Geolocation alternative) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <!-- PWA Manifest & Theme Color -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Scripts -->
+  <script src="lang.js"></script>
+
+
+  <!-- Main App Shell -->
+  <div class="app-container">
+    
+    <!-- 1. Sidebar -->
+    <aside class="sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">
+          <i data-lucide="hard-hat"></i>
+        </div>
+        <div class="logo-text">
+          <h1>BuildFlow</h1>
+          <span>Qurilish OS</span>
+        </div>
+      </div>
+
+      <!-- Active Project Selector -->
+      <div class="project-selector-wrapper">
+        <label class="form-label" style="margin-bottom: 6px; display: block;">Faol obyekt</label>
+        <select class="project-selector" id="sidebarProjectSelect">
+          <!-- Populated dynamically via JS -->
+        </select>
+      </div>
+
+      <!-- Navigation Menu links -->
+      <nav class="sidebar-menu">
+        <a class="nav-item active" data-view="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span data-i18n="dashboard">Asosiy Panel</span>
+        </a>
+        <a class="nav-item" data-view="projects">
+          <i data-lucide="building-2"></i>
+          <span data-i18n="projects">Loyihalarimiz</span>
+        </a>
+        <a class="nav-item" data-view="materials">
+          <i data-lucide="boxes"></i>
+          <span data-i18n="materials">Ombor & Materiallar</span>
+        </a>
+        <a class="nav-item" data-view="workers">
+          <i data-lucide="users"></i>
+          <span data-i18n="workers">Tabel & Ishchilar</span>
+        </a>
+        <a class="nav-item" data-view="payroll">
+          <i data-lucide="wallet"></i>
+          <span data-i18n="payroll">Ish haqi & HR</span>
+        </a>
+        <a class="nav-item" data-view="budget">
+          <i data-lucide="banknote"></i>
+          <span data-i18n="budget">Budjet & Moliya</span>
+        </a>
+        <a class="nav-item" data-view="stages">
+          <i data-lucide="milestone"></i>
+          <span data-i18n="stages">Qurilish Bosqichlari</span>
+        </a>
+        <a class="nav-item" data-view="machinery">
+          <i data-lucide="truck"></i>
+          <span data-i18n="machinery">Texnika & Fleet</span>
+        </a>
+        <a class="nav-item" data-view="suppliers">
+          <i data-lucide="handshake"></i>
+          <span data-i18n="suppliers">Ta'minotchilar</span>
+        </a>
+        <a class="nav-item" data-view="marketplace">
+          <i data-lucide="shopping-cart"></i>
+          <span data-i18n="marketplace">Marketplace & Xaridlar</span>
+        </a>
+        <a class="nav-item" data-view="tasks">
+          <i data-lucide="check-square"></i>
+          <span data-i18n="tasks">Vazifalar & Nazorat</span>
+        </a>
+        <a class="nav-item" data-view="photos">
+          <i data-lucide="camera"></i>
+          <span data-i18n="photos">Foto-kundalik</span>
+        </a>
+        <a class="nav-item" data-view="documents">
+          <i data-lucide="files"></i>
+          <span data-i18n="documents">Hujjatlar Ombori</span>
+        </a>
+        <a class="nav-item" data-view="ai-assistant">
+          <i data-lucide="bot"></i>
+          <span data-i18n="aiAssistant">AI-Konsultant</span>
+        </a>
+        <a class="nav-item" data-view="profile">
+          <i data-lucide="user"></i>
+          <span data-i18n="profile">Mening Profilim</span>
+        </a>
+        <a class="nav-item" data-view="security">
+          <i data-lucide="shield-check"></i>
+          <span data-i18n="security">Xavfsizlik & Loglar</span>
+        </a>
+        <a class="nav-item" data-view="admin" id="adminNavItem" style="display:none; border-top:1px solid rgba(0,0,0,0.08); margin-top:6px; padding-top:10px;">
+          <i data-lucide="settings-2" style="color:#dc2626;"></i>
+          <span style="font-weight:700; color:#dc2626;">👑 Admin Panel</span>
+        </a>
+        <a class="nav-item" onclick="openModal('modalWelcomeTutorial')" style="cursor: pointer;">
+          <i data-lucide="help-circle" style="color: var(--primary);"></i>
+          <span style="font-weight: 600; color: var(--primary);">Tizim Qo'llanmasi</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar footer with Active User Info -->
+      <div class="sidebar-footer">
+        <div class="user-info-box" onclick="appState.router.navigateTo('profile')" title="Mening profilimga o'tish">
+          <div class="user-avatar" id="userAvatarPlaceholder">A</div>
+          <div class="user-meta">
+            <span class="user-name" id="userNameLabel">Alisher K.</span>
+            <span class="user-role-badge" id="userRoleLabel">Biznes egasi</span>
+          </div>
+        </div>
+        <button onclick="logoutUser()" style="margin-top:10px; width:100%; background:transparent; border:1px solid rgba(255,59,48,0.3); color:#dc2626; border-radius:8px; padding:8px; cursor:pointer; font-size:12px; display:flex; align-items:center; gap:6px; justify-content:center;">
+          <i data-lucide="log-out" style="width:14px;"></i> Chiqish (Logout)
+        </button>
+      </div>
+    </aside>
+
+    <!-- 2. Main Wrapper Page Content -->
+    <main class="main-wrapper">
+      
+      <!-- Sticky Navigation Header -->
+      <header class="header-nav">
+        <!-- Dashboard Toggle Button for Mobile Screen -->
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <button class="control-btn" id="mobileSidebarToggle" style="display: none;">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="header-title-area">
+            <h2 id="activeProjectTitleHeader">Obyekt yuklanmoqda...</h2>
+            <p id="activeProjectLocationHeader">Manzil yuklanmoqda...</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <!-- Voice Command Button -->
+          <button class="btn btn-secondary btn-sm" id="voiceCommandBtn" title="Ovozli buyruqlar (Prorab)" style="padding: 8px 12px; border-radius: 8px; color: var(--primary);">
+            <i data-lucide="mic" style="width:16px;"></i>
+          </button>
+          <!-- Dark Mode Toggle -->
+          <button class="btn btn-secondary btn-sm" id="darkModeToggleBtn" style="padding: 8px 12px; border-radius: 8px;">
+            <i data-lucide="moon" style="width:16px;"></i>
+          </button>
+          
+          <!-- Currency Switcher -->
+          <div class="role-dropdown-container" style="background:#f5f5f7;">
+            <i data-lucide="coins" style="width:14px; color:var(--text-secondary);"></i>
+            <select class="role-select" id="appCurrencySelect">
+              <option value="USD">USD ($)</option>
+              <option value="UZS">UZS (so'm)</option>
+            </select>
+          </div>
+
+          <!-- Language Switcher -->
+          <div class="role-dropdown-container" style="background:#f5f5f7;">
+            <i data-lucide="globe" style="width:14px; color:var(--text-secondary);"></i>
+            <select class="role-select" id="appLangSelect" onchange="changeLanguage(this.value)">
+              <option value="uz">O'zbek</option>
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+
+          <!-- Role access control toggle -->
+          <div class="role-dropdown-container">
+            <span>Roli:</span>
+            <select class="role-select" id="appRoleSelect">
+              <option value="owner">Biznes egasi</option>
+              <option value="foreman">Prorab</option>
+              <option value="accountant">Buxgalter</option>
+              <option value="client">Mijoz / Buyurtmachi</option>
+            </select>
+          </div>
+
+          <!-- Switch to client portal shortcut badge -->
+          <button class="btn btn-secondary" id="clientPortalToggleBtn">
+            <i data-lucide="external-link"></i>
+            <span>Mijoz Kabineti</span>
+          </button>
+
+          <!-- Alert Notification box button -->
+          <button class="control-btn" id="headerNotificationBtn">
+            <i data-lucide="bell"></i>
+            <span class="notification-badge" id="notificationBadgeElement"></span>
+          </button>
+
+          <!-- Standard Rapid project creation button -->
+          <button class="create-project-btn-nav" id="createProjectNavBtn">
+            <i data-lucide="plus"></i>
+            <span>Loyiha yaratish</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Client Portal Header Banner Overlay (Visible in Client Role) -->
+      <div class="client-mode-banner" id="clientModeBanner" style="display: none;">
+        <i data-lucide="eye"></i> Siz hozir xavfsiz Mijoz / Buyurtmachi rejimida tizimni kuzatyapsiz.
+      </div>
+
+      <!-- Main Dashboard view screens scroll wrapper -->
+      <div class="content-body" id="viewContentBody">
+
+        <!-- ============================================ -->
+        <!-- VIEW 1: MAIN DASHBOARD OVERVIEW -->
+        <!-- ============================================ -->
+        <section class="view-panel active" id="view-dashboard">
+          
+          <div class="dashboard-row" style="grid-template-columns: 1fr 280px; gap: 20px;">
+            <div style="display:flex; flex-direction:column; gap:20px;">
+              <!-- Top Row Highlights Cards -->
+              <div class="metrics-grid">
+                <div class="metric-card">
+                  <div class="metric-header">
+                    <span>Obyekt Progresi</span>
+                    <div class="metric-icon-box" style="color:var(--primary); background:var(--primary-glow);"><i data-lucide="trending-up"></i></div>
+                  </div>
+                  <div class="metric-value" id="dashProgressVal">0%</div>
+                  <div class="metric-footer">
+                    <span class="metric-trend up"><i data-lucide="chevron-up" style="width:12px;display:inline;vertical-align:middle;"></i> +4%</span>
+                    <span style="margin-left:4px;">oxirgi haftada</span>
+                  </div>
+                </div>
+
+                <div class="metric-card">
+                  <div class="metric-header">
+                    <span>O'zlashtirilgan Budjet</span>
+                    <div class="metric-icon-box" style="color:var(--success); background:var(--success-glow);"><i data-lucide="banknote"></i></div>
+                  </div>
+                  <div class="metric-value currency-val" id="dashBudgetVal">$0</div>
+                  <div class="metric-footer">
+                    <span>Reja: <strong class="currency-val" id="dashBudgetPlanVal">$0</strong></span>
+                  </div>
+                </div>
+
+                <div class="metric-card" id="dashWorkersMetricCard">
+                  <div class="metric-header">
+                    <span>Obyektdagi Ishchilar</span>
+                    <div class="metric-icon-box" style="color:var(--info); background:rgba(175, 82, 222, 0.1);"><i data-lucide="users"></i></div>
+                  </div>
+                  <div class="metric-value" id="dashWorkersVal">0 / 0</div>
+                  <div class="metric-footer">
+                    <span id="dashWorkersAttendanceRate">0% davomat</span>
+                  </div>
+                </div>
+
+                <div class="metric-card">
+                  <div class="metric-header">
+                    <span>Kechikishlar & Muammolar</span>
+                    <div class="metric-icon-box" style="color:var(--danger); background:var(--danger-glow);"><i data-lucide="alert-triangle"></i></div>
+                  </div>
+                  <div class="metric-value" id="dashIssuesVal">0</div>
+                  <div class="metric-footer">
+                    <span class="metric-trend down" id="dashDelayVal">Kechikish: 0 kun</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Active stock material warn banner -->
+              <div id="dashboardMaterialWarnContainer">
+                <!-- Warning banners populated here -->
+              </div>
+              
+              <!-- AI Analytics Dashboard Alerts -->
+              <div id="dashboardAiAnalyticsContainer" style="display:flex; flex-direction:column; gap:10px;">
+                <div class="card-widget" style="padding:16px; border-left: 4px solid var(--warning); background:#fffaf0;">
+                  <h4 style="color:var(--warning-text); margin-bottom:5px; font-size:14px;"><i data-lucide="alert-triangle" style="width:16px;"></i> AI: Budjet Overrun (Prognoz)</h4>
+                  <p style="font-size:13px; color:var(--text-secondary);" id="aiBudgetPrognozText">Tahlil qilinmoqda...</p>
+                </div>
+              <div class="card-widget" style="padding:16px; border-left: 4px solid var(--danger); background:#fff0f0;">
+                  <h4 style="color:var(--danger-text); margin-bottom:5px; font-size:14px;"><i data-lucide="eye" style="width:16px;"></i> AI: Anomaliyalar detektori</h4>
+                  <div style="font-size:13px; color:var(--text-secondary);" id="aiAnomalyText">Tahlil qilinmoqda...</div>
+                </div>
+              </div>
+              
+              <!-- Video Surveillance / IP Cameras Widget -->
+              <div class="card-widget" style="padding:0; overflow:hidden; border-radius:12px;">
+                <div class="widget-header" style="padding:16px; border-bottom:1px solid var(--border-color); background:var(--surface);">
+                  <div class="widget-title">
+                    <i data-lucide="video" style="color:var(--danger);"></i>
+                    <h3>Jonli Kameralar (Obyekt)</h3>
+                  </div>
+                  <span style="font-size:12px; padding:4px 8px; background:var(--danger-glow); color:var(--danger); border-radius:4px; font-weight:bold; animation:pulse 2s infinite;">LIVE REC</span>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2px; background:var(--border-color);">
+                  <div style="position:relative; aspect-ratio:16/9; background:#000;">
+                    <video autoplay loop muted playsinline style="width:100%; height:100%; object-fit:cover; opacity:0.8;">
+                      <source src="https://assets.mixkit.co/videos/preview/mixkit-construction-crane-in-the-distance-9076-large.mp4" type="video/mp4">
+                    </video>
+                    <div style="position:absolute; top:8px; left:8px; color:#fff; font-family:monospace; font-size:11px; background:rgba(0,0,0,0.5); padding:2px 4px;">CAM 1: KPT (Darvoza)</div>
+                  </div>
+                  <div style="position:relative; aspect-ratio:16/9; background:#000;">
+                    <video autoplay loop muted playsinline style="width:100%; height:100%; object-fit:cover; opacity:0.8;">
+                      <source src="https://assets.mixkit.co/videos/preview/mixkit-crane-carrying-construction-material-4352-large.mp4" type="video/mp4">
+                    </video>
+                    <div style="position:absolute; top:8px; left:8px; color:#fff; font-family:monospace; font-size:11px; background:rgba(0,0,0,0.5); padding:2px 4px;">CAM 2: Fundament</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Middle widgets: Charts grid -->
+              <!-- 3D Progress & Risk Scoring -->
+              <div class="dashboard-row" style="grid-template-columns: 1fr 1fr;">
+                <div class="card-widget" style="background: linear-gradient(135deg, #1e293b, #0f172a); color: white;">
+                  <div class="widget-header" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <div class="widget-title">
+                      <i data-lucide="box" style="color:#60a5fa;"></i>
+                      <h3 style="color:white;">3D Model Progresi</h3>
+                    </div>
+                  </div>
+                  <div style="height: 200px; display:flex; align-items:center; justify-content:center; position:relative; width:100%;">
+                    <canvas id="building3DCanvas" width="280" height="200" style="width:280px; height:200px;"></canvas>
+                  </div>
+                </div>
+
+                <div class="card-widget">
+                  <div class="widget-header">
+                    <div class="widget-title">
+                      <i data-lucide="shield-alert" style="color:#f59e0b;"></i>
+                      <h3>Risk Scoring (Xavf indeksi)</h3>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:20px; margin-top:20px;">
+                    <div style="position:relative; width:120px; height:120px; border-radius:50%; background:conic-gradient(#10b981 0% 85%, #f1f5f9 85% 100%); display:flex; align-items:center; justify-content:center;">
+                      <div style="width:100px; height:100px; background:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+                        <span style="font-size:24px; font-weight:800; color:#10b981;">15</span>
+                        <span style="font-size:11px; color:#64748b; font-weight:600; text-transform:uppercase;">/ 100</span>
+                      </div>
+                    </div>
+                    <div>
+                      <h4 style="margin:0 0 8px 0; font-size:16px;">Past Xavf Darajasi</h4>
+                      <p style="margin:0; font-size:13px; color:#64748b; line-height:1.5;">Obyekt belgilangan muddat va budjet doirasida ketmoqda. Hozircha hech qanday kritik kechikish aniqlanmadi.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dashboard-row">
+                <!-- Expense Chart card -->
+                <div class="card-widget">
+                  <div class="widget-header">
+                    <div class="widget-title">
+                      <i data-lucide="pie-chart"></i>
+                      <h3>Xarajatlar tarkibi</h3>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="appState.router.navigateTo('budget')">Batafsil</button>
+                  </div>
+                  <div style="height: 240px; position: relative;">
+                    <canvas id="dashboardExpenseChartCanvas"></canvas>
+                  </div>
+                </div>
+
+                <!-- Site Workers Card -->
+                <div class="card-widget" id="dashWorkersTodayCard">
+                  <div class="widget-header">
+                    <div class="widget-title">
+                      <i data-lucide="calendar"></i>
+                      <h3>Bugungi Ishchilar</h3>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="appState.router.navigateTo('workers')">Tabel</button>
+                  </div>
+                  <div class="table-wrapper" style="border: none; margin-top:-10px;">
+                    <table class="custom-table">
+                      <thead>
+                        <tr>
+                          <th>Ishchi</th>
+                          <th>Holati</th>
+                          <th>Soat</th>
+                        </tr>
+                      </thead>
+                      <tbody id="dashboardWorkersTodayTbody">
+                        <!-- Populated via JS -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:20px;">
+              <!-- New Weather Widget -->
+              <div class="weather-forecast-widget" id="weatherWidgetContainer">
+                <!-- Weather content populated via JS -->
+              </div>
+              <button class="btn btn-primary" id="openCalcMaterialBtn" style="margin-top:12px;">Material Kalkulyatori</button>
+              
+              <!-- Report Downloader Simulator -->
+              <div class="card-widget" style="padding:16px;">
+                <h4 style="font-size:13px; color:var(--text-secondary); margin-bottom:12px; text-transform:uppercase;">Hisobotlarni Yuklash</h4>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <button class="btn btn-secondary" style="justify-content:flex-start; gap:10px;" onclick="exportReport('Moliya')">
+                    <i data-lucide="file-spreadsheet" style="color:var(--success);"></i> Excel Moliya Hisoboti
+                  </button>
+                  <button class="btn btn-secondary" style="justify-content:flex-start; gap:10px;" onclick="exportReport('Ombor')">
+                    <i data-lucide="file-spreadsheet" style="color:var(--primary);"></i> Excel Ombor Qoldiqlari
+                  </button>
+                  <button class="btn btn-secondary" style="justify-content:flex-start; gap:10px;" onclick="exportReport('Ishchilar')">
+                    <i data-lucide="file-text" style="color:var(--danger);"></i> PDF Tabel & Maoshlar
+                  </button>
+                </div>
+              </div>
+
+              <!-- Currency Converter Widget -->
+              <div class="card-widget" id="dashConvCard" style="padding:16px;">
+                <h4 style="font-size:13px; color:var(--text-secondary); margin-bottom:12px; text-transform:uppercase;">Valyuta Konverteri</h4>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <input type="number" class="form-input" id="convAmt" placeholder="Summa" style="flex:1; padding:6px 10px; font-size:13px;" value="100">
+                    <select class="form-select" id="convFrom" style="padding:6px 10px; font-size:13px; width:75px;">
+                      <option value="USD">USD</option>
+                      <option value="EUR">EUR</option>
+                      <option value="UZS">UZS</option>
+                    </select>
+                    <span style="font-weight:bold; color:var(--text-secondary);">→</span>
+                    <select class="form-select" id="convTo" style="padding:6px 10px; font-size:13px; width:75px;">
+                      <option value="UZS" selected>UZS</option>
+                      <option value="USD">USD</option>
+                      <option value="EUR">EUR</option>
+                    </select>
+                  </div>
+                  <button class="btn btn-primary" id="convertCurrencyBtn" style="padding:6px 12px; font-size:12px; justify-content:center;">Konvertatsiya qilish</button>
+                  <div id="convResult" style="font-size:13px; font-weight:600; text-align:center; margin-top:4px; color:var(--primary);">
+                    1 260 000 UZS
+                  </div>
+                </div>
+              </div>
+
+              <!-- Urgent Tasks Checklist -->
+              <div class="card-widget" id="dashUrgentTasksCard" style="padding:16px; flex:1;">
+                <h4 style="font-size:13px; color:var(--text-secondary); margin-bottom:12px; text-transform:uppercase;">Shoshilinch Vazifalar</h4>
+                <div style="display:flex; flex-direction:column; gap:10px;" id="dashboardUrgentTasksContainer">
+                  <!-- Urgents checklist loaded dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 2: MULTI-PROJECTS DIRECTORY -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-projects">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="building-2"></i>
+              <h3>Qurilish Obyektlari Ro'yxati</h3>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-secondary" onclick="openModal('modalAiEstimate')">
+                <i data-lucide="sparkles"></i>
+                <span>AI-Smeta</span>
+              </button>
+              <button class="btn btn-primary" id="createNewProjectBtnDirect">
+                <i data-lucide="plus"></i>
+                <span>Yangi loyiha</span>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Interactive Map Container -->
+          <div class="card-widget" style="padding: 0; overflow: hidden; height: 300px; margin-bottom: 20px; position: relative;">
+            <div id="projectsMap" style="width: 100%; height: 100%; z-index: 1;"></div>
+            <div style="position: absolute; top: 10px; right: 10px; z-index: 10; background: rgba(255,255,255,0.9); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+              <span style="color:var(--success-text);">● Faol</span> | <span style="color:var(--warning-text);">● Diqqat</span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;" id="projectsListContainer">
+            <!-- Project Cards populated dynamically via JS -->
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 3: DEEP WAREHOUSE MATERIALS SYSTEM -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-materials">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="boxes"></i>
+              <h3>Ombor & Materiallar Hisobi</h3>
+            </div>
+            <button class="btn btn-primary" id="buyMaterialsBtnDirect">
+              <i data-lucide="shopping-cart"></i>
+              <span>Material Xarid Qilish</span>
+            </button>
+          </div>
+
+          <!-- Alert Stock level Warnings -->
+          <div id="materialsStockCriticalAlertBox"></div>
+
+          <div class="dashboard-row" style="grid-template-columns: 2fr 1fr;">
+            <!-- Main Warehouse Inventory Table -->
+            <div class="card-widget">
+              <div class="table-wrapper">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Nomi</th>
+                      <th>Kerak</th>
+                      <th>Xarid qilindi</th>
+                      <th>Qoldiq</th>
+                      <th>Progres</th>
+                      <th>Holat</th>
+                      <th>Amal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="materialsInventoryTableTbody">
+                    <!-- Loaded dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Material Estimator Calculator -->
+            <div class="card-widget" style="background:#f8fafc;">
+              <div class="widget-header">
+                <div class="widget-title">
+                  <i data-lucide="calculator"></i>
+                  <h3>Materiallar Kalkulyatori</h3>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Hisoblash turi</label>
+                <select class="form-select" id="calcTypeSelect">
+                  <option value="concrete">Poydevor uchun Beton (m³)</option>
+                  <option value="brick">Devor uchun G'isht (dona)</option>
+                </select>
+              </div>
+              
+              <!-- Concrete inputs -->
+              <div id="calcConcreteInputs">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                  <div class="form-group">
+                    <label class="form-label">Uzunlik (m)</label>
+                    <input type="number" class="form-input" id="calcLength" value="10">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Kenglik (m)</label>
+                    <input type="number" class="form-input" id="calcWidth" value="8">
+                  </div>
+                </div>
+                <div class="form-group" style="margin-top:12px;">
+                  <label class="form-label">Qalinlik / Balandlik (m)</label>
+                  <input type="number" class="form-input" id="calcHeight" value="0.3">
+                </div>
+              </div>
+
+              <!-- Brick inputs (hidden by default) -->
+              <div id="calcBrickInputs" style="display:none;">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                  <div class="form-group">
+                    <label class="form-label">Devor uzunligi (m)</label>
+                    <input type="number" class="form-input" id="calcWallL" value="10">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Balandligi (m)</label>
+                    <input type="number" class="form-input" id="calcWallH" value="3">
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary" style="margin-top:10px; justify-content:center;" id="calcRunBtn">Hisoblash</button>
+              
+              <div class="calculator-results" id="calcResultsBox" style="margin-top:16px;">
+                <div class="calc-result-item"><span>Sof hajm:</span> <strong id="calcResVolume">24 m³</strong></div>
+                <div class="calc-result-item"><span>Zaxira (5%):</span> <strong id="calcResReserve">1.2 m³</strong></div>
+                <div class="calc-result-item" style="border-bottom:none; font-size:15px; color:var(--primary);"><span>Jami kerak:</span> <strong id="calcResTotal">25.2 m³</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Purchase History Log widget -->
+          <div class="card-widget">
+            <div class="widget-header">
+              <div class="widget-title">
+                <i data-lucide="history"></i>
+                <h3>Ta'minot Tarixi (Xaridlar)</h3>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Sana</th>
+                    <th>Material</th>
+                    <th>Miqdor</th>
+                    <th>Summa</th>
+                    <th>Ta'minotchi</th>
+                    <th>Xaridor</th>
+                  </tr>
+                </thead>
+                <tbody id="materialsPurchaseHistoryTbody">
+                  <!-- Log entries populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 4: WORKERS AND SITE BRIGADES -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-workers">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="users"></i>
+              <h3>Brigadalar va Tabel Davomati</h3>
+            </div>
+            <button class="btn btn-primary" id="addNewWorkerBtnDirect">
+              <i data-lucide="user-plus"></i>
+              <span>Ishchi qo'shish</span>
+            </button>
+          </div>
+
+          <!-- Highlights Row -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-header"><span>Jami Ishchilar</span></div>
+              <div class="metric-value" id="workersStatsTotal" style="color:var(--primary);">0 kishi</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-header"><span>Bugun kelganlar</span></div>
+              <div class="metric-value" id="workersStatsPresent" style="color:var(--success-text);">0 kishi</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-header"><span>Kelmaganlar</span></div>
+              <div class="metric-value" id="workersStatsAbsent" style="color:var(--danger-text);">0 kishi</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-header"><span>Jami ishlangan soat</span></div>
+              <div class="metric-value" id="workersStatsHours" style="color:var(--text-primary);">0 s.</div>
+            </div>
+          </div>
+
+          <div class="dashboard-row">
+            <!-- Check-in Board Card Widget -->
+            <div class="card-widget">
+              <div class="widget-header">
+                <div class="widget-title">
+                  <i data-lucide="calendar-check"></i>
+                  <h3>Bugungi Tabel (<span id="workersTodayDateString">20.05.2026</span>)</h3>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="openModal('modalQrScanner')">
+                  <i data-lucide="qr-code"></i> QR Skaner
+                </button>
+              </div>
+              <div class="table-wrapper">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>FIO</th>
+                      <th>Lavozimi</th>
+                      <th>Keldi/Yo'q</th>
+                      <th>Soat</th>
+                      <th>Stavka</th>
+                      <th>Jami</th>
+                    </tr>
+                  </thead>
+                  <tbody id="workersAttendanceBoardTbody">
+                    <!-- Loaded dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Foreman Live Chat Widget -->
+            <div class="card-widget" style="background:#f8fafc;">
+              <div class="widget-header">
+                <div class="widget-title">
+                  <i data-lucide="message-square"></i>
+                  <h3>Prorablar Chati</h3>
+                </div>
+              </div>
+              <div class="foreman-chat-box">
+                <div class="chat-history-list" id="foremanChatList">
+                  <div class="chat-msg-bubble sender">
+                    Bugun armaturalar yetib kelyaptimi? Kechikamiz.
+                    <span class="chat-msg-meta">Ali (Prorab) - 09:15</span>
+                  </div>
+                  <div class="chat-msg-bubble receiver">
+                    Ha, soat 14:00 da tushiramiz.
+                    <span class="chat-msg-meta">Siz - 09:18</span>
+                  </div>
+                </div>
+                <div style="display:flex; border-top:1px solid var(--border-color); padding:8px; background:#fff;">
+                  <input type="text" class="form-input" style="flex:1; border-radius:8px; font-size:12px; padding:8px;" id="foremanChatInput" placeholder="Xabar yozing...">
+                  <button class="btn btn-primary btn-sm" style="margin-left:8px;" onclick="sendForemanMessage()"><i data-lucide="send" style="width:14px;"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 5: PAYROLL & HR DEPT -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-payroll">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="wallet"></i>
+              <h3>Maoshlar & Kadrlar (Payroll)</h3>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-secondary" onclick="paymeMassPayment()">
+                <i data-lucide="credit-card"></i>
+                <span>Payme orqali to'lash</span>
+              </button>
+              <button class="btn btn-secondary" onclick="autoCalculatePayroll()">
+                <i data-lucide="calculator"></i>
+                <span>Avto Hisoblash</span>
+              </button>
+              <button class="btn btn-primary" id="openPayrollModalBtn">
+                <i data-lucide="banknote"></i>
+                <span>To'lov / Jarima kiritish</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Total payments counters -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-header"><span>Jami to'langan maosh</span></div>
+              <div class="metric-value currency-val" id="payrollStatsPaid" style="color:var(--success-text);">$0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-header"><span>Berilgan avanslar</span></div>
+              <div class="metric-value currency-val" id="payrollStatsAdvances" style="color:var(--warning-text);">$0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-header"><span>Mukofot pullari</span></div>
+              <div class="metric-value currency-val" id="payrollStatsBonuses" style="color:var(--primary);">$0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-header"><span>Ushlab qolingan jarimalar</span></div>
+              <div class="metric-value currency-val" id="payrollStatsFines" style="color:var(--danger-text);">$0</div>
+            </div>
+          </div>
+
+          <!-- Payroll Ledger -->
+          <div class="card-widget">
+            <div class="widget-header">
+              <div class="widget-title">
+                <i data-lucide="history"></i>
+                <h3>To'lovlar Vedemosti</h3>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Ishchi</th>
+                    <th>Lavozimi</th>
+                    <th>To'lov turi</th>
+                    <th>Summa</th>
+                    <th>Sana/Davr</th>
+                    <th>Izoh</th>
+                    <th>Holati</th>
+                  </tr>
+                </thead>
+                <tbody id="payrollLedgerTbody">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 6: BUDGET & MONEY -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-budget">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="banknote"></i>
+              <h3>Moliya & Pul Oqimi</h3>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-secondary" onclick="alert('Soliq va Bank (Uzbek) hisobotlari yuklanmoqda...')">
+                <i data-lucide="file-text"></i>
+                <span>Soliq Hisobotlari</span>
+              </button>
+              <button class="btn btn-secondary" onclick="simulateBankImport()">
+                <i data-lucide="download"></i>
+                <span>Bankdan Import</span>
+              </button>
+              <button class="btn btn-primary" id="addNewTransactionBtnDirect">
+                <i data-lucide="plus"></i>
+                <span>Xarajat / Daromad yozish</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Big indicators -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-header"><span>Rejadagi Budjet</span></div>
+              <div class="metric-value currency-val" id="budgetStatsPlan" style="color:var(--text-primary);">$0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-header"><span>Faktik Xarajat</span></div>
+              <div class="metric-value currency-val" id="budgetStatsSpent" style="color:var(--danger-text);">$0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-header"><span>Qolgan Mablag'</span></div>
+              <div class="metric-value currency-val" id="budgetStatsRemaining" style="color:var(--success-text);">$0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-header"><span>Sarflanish darajasi</span></div>
+              <div class="metric-value" id="budgetStatsUsagePercentage">0%</div>
+            </div>
+          </div>
+
+          <!-- Graphs Layout -->
+          <div class="dashboard-row" style="grid-template-columns: 1fr 1.5fr;">
+            <!-- Category Doughnut chart -->
+            <div class="card-widget">
+              <div class="widget-header">
+                <div class="widget-title">
+                  <i data-lucide="pie-chart"></i>
+                  <h3>Xarajatlar moddalari</h3>
+                </div>
+              </div>
+              <div style="height: 250px; position: relative;">
+                <canvas id="budgetStructureChartCanvas"></canvas>
+              </div>
+            </div>
+
+            <!-- Forecast Line chart -->
+            <div class="card-widget">
+              <div class="widget-header">
+                <div class="widget-title">
+                  <i data-lucide="trending-up"></i>
+                  <h3>Kunlik xarajatlar dinamikasi</h3>
+                </div>
+              </div>
+              <div style="height: 250px; position: relative;">
+                <canvas id="budgetTimelineChartCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Transaction Ledger list -->
+          <div class="card-widget">
+            <div class="widget-header">
+              <div class="widget-title">
+                <i data-lucide="list"></i>
+                <h3>Moliyaviy Operatsiyalar Jurnali</h3>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" class="form-input" placeholder="Tranzaksiyani izlash..." id="budgetTransactionSearchInput" style="padding: 6px 12px; font-size: 13px;">
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Sana</th>
+                    <th>Kategoriya</th>
+                    <th>Turi</th>
+                    <th>Summa</th>
+                    <th>To'lov maqsadi</th>
+                    <th>Kontragent</th>
+                    <th>Amal</th>
+                  </tr>
+                </thead>
+                <tbody id="budgetTransactionsTbody">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 7: STAGES OF CONSTRUCTION -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-stages">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="milestone"></i>
+              <h3>Qurilish Bosqichlari & Gantt Diagrammasi</h3>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-secondary" onclick="generateAiGantt()">
+                <i data-lucide="bot"></i>
+                <span>AI Avto-Gantt</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Gantt Chart View -->
+          <div class="card-widget">
+            <h4 style="font-size:13px; color:var(--text-secondary); text-transform:uppercase;">Kalendar / Gantt</h4>
+            <canvas id="stagesGanttContainer" style="width:100%; height:300px;"></canvas>
+          </div>
+
+          <!-- Stages Node list layout -->
+          <div class="stages-flow" id="constructionStagesLifecycleFlowContainer">
+            <!-- Stages list loaded here dynamically -->
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 8: FLEET AND EQUIPMENT -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-machinery">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="truck"></i>
+              <h3>Maxsus Texnikalar & Avtopark</h3>
+            </div>
+            <button class="btn btn-primary" id="addNewMachineBtnDirect">
+              <i data-lucide="plus"></i>
+              <span>Texnika jalb qilish</span>
+            </button>
+          </div>
+
+          <!-- Machine grid container -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px;" id="machineryFleetGridContainer">
+            <!-- Machinery items loaded dynamically -->
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 9: SUPPLIERS DIRECTORY -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-suppliers">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="handshake"></i>
+              <h3>Tasdiqlangan Ta'minotchilar Bazasi</h3>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-secondary" onclick="simulateAiTender()">
+                <i data-lucide="scale"></i>
+                <span>AI Tender</span>
+              </button>
+              <button class="btn btn-secondary" onclick="alert('Subpudratchilar (KS-2/KS-3) moduli ochilmoqda...')">
+                <i data-lucide="briefcase"></i>
+                <span>Subpudrat Reyestri</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table catalog database of suppliers -->
+          <div class="card-widget">
+            <div class="table-wrapper">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Kompaniya</th>
+                    <th>Materiallar turi</th>
+                    <th>Reyting</th>
+                    <th>Narx darajasi</th>
+                    <th>Buyurtmalar</th>
+                    <th>Aloqa</th>
+                  </tr>
+                </thead>
+                <tbody id="suppliersDatabaseTableTbody">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW: MARKETPLACE -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-marketplace">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="shopping-cart"></i>
+              <h3>Marketplace (Materiallar xaridi)</h3>
+            </div>
+            <button class="btn btn-primary" onclick="alert('Savatchangiz bo\'sh. Material qo\'shing.')"><i data-lucide="shopping-bag"></i> Savatcha</button>
+          </div>
+          <div class="card-widget" style="margin-top:20px;">
+            <div style="display:flex; gap:16px; margin-bottom: 20px;">
+              <input type="text" class="form-input" placeholder="Material qidirish..." style="max-width:300px;">
+              <select class="form-input" style="max-width:200px;">
+                <option>Barcha toifalar</option>
+                <option>Sement va qorishmalar</option>
+                <option>Metall prokat</option>
+                <option>G'isht va bloklar</option>
+              </select>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;">
+              
+              <!-- Product 1 -->
+              <div style="border:1px solid rgba(0,0,0,0.08); border-radius:12px; padding:16px; background:#fff; display:flex; flex-direction:column; justify-content:space-between; height:280px;">
+                <div style="height:120px; background:#f1f5f9; border-radius:8px; margin-bottom:12px; display:flex; align-items:center; justify-content:center;">
+                  <i data-lucide="package" style="width:48px; height:48px; color:#94a3b8;"></i>
+                </div>
+                <div>
+                  <h4 style="margin:0 0 4px 0; font-size:15px; font-weight:600; color:var(--text-primary);">Sement M-400 (Qizilqum)</h4>
+                  <p style="margin:0 0 12px 0; color:#64748b; font-size:12px;">1 qop (50kg)</p>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:700; color:#0f172a; font-size:18px;">$5.20</span>
+                  <button class="btn btn-sm btn-primary" onclick="buyMarketplaceItem('Sement M400', 'tonna', 104.00, 0.05)">+</button>
+                </div>
+              </div>
+
+              <!-- Product 2 -->
+              <div style="border:1px solid rgba(0,0,0,0.08); border-radius:12px; padding:16px; background:#fff; display:flex; flex-direction:column; justify-content:space-between; height:280px;">
+                <div style="height:120px; background:#f1f5f9; border-radius:8px; margin-bottom:12px; display:flex; align-items:center; justify-content:center;">
+                  <i data-lucide="box" style="width:48px; height:48px; color:#94a3b8;"></i>
+                </div>
+                <div>
+                  <h4 style="margin:0 0 4px 0; font-size:15px; font-weight:600; color:var(--text-primary);">Armatura 16mm (Rossiya)</h4>
+                  <p style="margin:0 0 12px 0; color:#64748b; font-size:12px;">1 tonna</p>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:700; color:#0f172a; font-size:18px;">$750.00</span>
+                  <button class="btn btn-sm btn-primary" onclick="buyMarketplaceItem('Armatura 16mm', 'tonna', 750.00)">+</button>
+                </div>
+              </div>
+
+              <!-- Product 3 -->
+              <div style="border:1px solid rgba(0,0,0,0.08); border-radius:12px; padding:16px; background:#fff; display:flex; flex-direction:column; justify-content:space-between; height:280px;">
+                <div style="height:120px; background:#f1f5f9; border-radius:8px; margin-bottom:12px; display:flex; align-items:center; justify-content:center;">
+                  <i data-lucide="bricks" style="width:48px; height:48px; color:#94a3b8;"></i>
+                </div>
+                <div>
+                  <h4 style="margin:0 0 4px 0; font-size:15px; font-weight:600; color:var(--text-primary);">Pishgan g'isht (Maxsus)</h4>
+                  <p style="margin:0 0 12px 0; color:#64748b; font-size:12px;">1 dona</p>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:700; color:#0f172a; font-size:18px;">$0.08</span>
+                  <button class="btn btn-sm btn-primary" onclick="buyMarketplaceItem('Pishgan g\'isht', 'dona', 0.08)">+</button>
+                </div>
+              </div>
+
+              <!-- Product 4 -->
+              <div style="border:1px solid rgba(0,0,0,0.08); border-radius:12px; padding:16px; background:#fff; display:flex; flex-direction:column; justify-content:space-between; height:280px;">
+                <div style="height:120px; background:#f1f5f9; border-radius:8px; margin-bottom:12px; display:flex; align-items:center; justify-content:center;">
+                  <i data-lucide="mountain" style="width:48px; height:48px; color:#94a3b8;"></i>
+                </div>
+                <div>
+                  <h4 style="margin:0 0 4px 0; font-size:15px; font-weight:600; color:var(--text-primary);">Qum (Yuvilgan)</h4>
+                  <p style="margin:0 0 12px 0; color:#64748b; font-size:12px;">1 m³</p>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:700; color:#0f172a; font-size:18px;">$8.00</span>
+                  <button class="btn btn-sm btn-primary" onclick="buyMarketplaceItem('Qum (Yuvilgan)', 'm³', 8.00)">+</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 10: FOREMAN CONTROL & TASKS -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-tasks">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="check-square"></i>
+              <h3>Prorab Nazorati & Vazifalar (Kanban)</h3>
+            </div>
+            <button class="btn btn-primary" id="addNewTaskBtnDirect">
+              <i data-lucide="plus"></i>
+              <span>Vazifa berish</span>
+            </button>
+          </div>
+
+          <!-- Acceptance Checklist Module -->
+          <div class="card-widget" style="margin-bottom: 24px; border-left: 4px solid var(--primary);">
+            <div class="widget-header">
+              <div class="widget-title">
+                <i data-lucide="list-checks" style="color:var(--primary);"></i>
+                <h3>Obyektni Qabul Qilish Cheklisti (Nazorat)</h3>
+              </div>
+              <span class="status-badge warning">Jarayonda (2/4)</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:12px; background:var(--background); border-radius:8px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <input type="checkbox" checked disabled style="width:18px; height:18px;">
+                  <span style="font-weight:500; text-decoration:line-through; color:var(--text-secondary);">Fundament quyish</span>
+                </div>
+                <div style="font-size:12px; color:var(--success-text);"><i data-lucide="check-circle" style="width:14px; display:inline; vertical-align:middle;"></i> Foto-hisobot biriktirilgan</div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:12px; background:var(--background); border-radius:8px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <input type="checkbox" checked disabled style="width:18px; height:18px;">
+                  <span style="font-weight:500; text-decoration:line-through; color:var(--text-secondary);">Devorlarni ko'tarish (1-qavat)</span>
+                </div>
+                <div style="font-size:12px; color:var(--success-text);"><i data-lucide="check-circle" style="width:14px; display:inline; vertical-align:middle;"></i> Foto-hisobot biriktirilgan</div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:12px; background:var(--surface); border:1px solid var(--border-color); border-radius:8px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <input type="checkbox" style="width:18px; height:18px;" onclick="if(this.checked) { alert('Tasdiqlash uchun avval Foto-hisobot yuklashingiz kerak!'); this.checked=false; }">
+                  <span style="font-weight:500;">Tom qismini yopish</span>
+                </div>
+                <button class="btn btn-secondary btn-sm"><i data-lucide="upload-cloud" style="width:14px;"></i> Yuklash</button>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:12px; background:var(--surface); border:1px solid var(--border-color); border-radius:8px; opacity:0.6;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <input type="checkbox" disabled style="width:18px; height:18px;">
+                  <span style="font-weight:500;">Ichki pardozlash ishlari</span>
+                </div>
+                <span style="font-size:12px; color:var(--text-secondary);">Bloklangan</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kanban Board -->
+          <div class="kanban-board">
+            
+            <!-- Column 1: Delayed / To Do -->
+            <div class="kanban-column">
+              <div class="kanban-column-header">
+                <div class="kanban-column-title">
+                  <i data-lucide="alert-circle" style="color: var(--danger);"></i>
+                  <span>Shoshilinch / Kechikkan</span>
+                </div>
+                <span class="kanban-count-tag" id="kanbanCountDelayed">0</span>
+              </div>
+              <div class="kanban-cards-container" id="kanbanDelayedContainer" data-status="delayed">
+                <!-- Delayed tasks load here -->
+              </div>
+            </div>
+
+            <!-- Column 2: In Progress -->
+            <div class="kanban-column">
+              <div class="kanban-column-header">
+                <div class="kanban-column-title">
+                  <i data-lucide="loader" style="color: var(--warning);"></i>
+                  <span>Jarayonda</span>
+                </div>
+                <span class="kanban-count-tag" id="kanbanCountProgress">0</span>
+              </div>
+              <div class="kanban-cards-container" id="kanbanProgressContainer" data-status="progress">
+                <!-- Progress tasks load here -->
+              </div>
+            </div>
+
+            <!-- Column 3: Done -->
+            <div class="kanban-column">
+              <div class="kanban-column-header">
+                <div class="kanban-column-title">
+                  <i data-lucide="check-circle" style="color: var(--success);"></i>
+                  <span>Bajarildi</span>
+                </div>
+                <span class="kanban-count-tag" id="kanbanCountDone">0</span>
+              </div>
+              <div class="kanban-cards-container" id="kanbanDoneContainer" data-status="done">
+                <!-- Done tasks load here -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 11: PHOTO TIMELINE SITE -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-photos">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="camera"></i>
+              <h3>Obyekt Foto-arxivi & Taymlayn</h3>
+            </div>
+            <button class="btn btn-primary" id="simulatePhotoUploadBtn">
+              <i data-lucide="upload"></i>
+              <span>Foto-hisobot yuklash</span>
+            </button>
+          </div>
+
+          <!-- Before/After Slider Widget -->
+          <div class="card-widget" style="margin-bottom: 24px; padding: 0; overflow: hidden; position: relative; height: 350px; border-radius: 16px;">
+            <div style="position: absolute; top: 16px; left: 16px; z-index: 10; background: rgba(0,0,0,0.6); color: white; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;">DO/POSLE (Taqqoslash)</div>
+            
+            <!-- After Image (Background) -->
+            <div style="width: 100%; height: 100%; background: url('https://images.unsplash.com/photo-1541888086225-f6470f58cb28?q=80&w=1000') center/cover no-repeat;"></div>
+            
+            <!-- Before Image (Clipped via JS slider) -->
+            <div id="beforeAfterImg" style="position: absolute; top: 0; left: 0; width: 50%; height: 100%; background: url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=1000') center/cover no-repeat; border-right: 4px solid white;"></div>
+            
+            <!-- Sleek Slider drag divider handle line with icon -->
+            <div id="sliderHandle" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; background: white; transform: translateX(-50%); pointer-events: none; z-index: 15; display: flex; align-items: center; justify-content: center;">
+              <div style="width: 32px; height: 32px; background: white; border-radius: 50%; border: 1px solid var(--border-color); box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center; color: var(--primary); font-weight: bold; font-size: 14px;">
+                <i data-lucide="chevrons-left-right" style="width: 16px; height: 16px;"></i>
+              </div>
+            </div>
+
+            <!-- Slider Control -->
+            <input type="range" min="0" max="100" value="50" id="beforeAfterSlider" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 20;" oninput="document.getElementById('beforeAfterImg').style.width = this.value + '%'; document.getElementById('sliderHandle').style.left = this.value + '%';">
+          </div>
+
+          <!-- Photo grid timeline -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;" id="photoJournalGridTimelineContainer">
+            <!-- Photos loaded dynamically -->
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 12: DOCUMENTS VAULT -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-documents">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="files"></i>
+              <h3>Loyiha Hujjatlari Ombori</h3>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-secondary" onclick="simulateEContractSms()">
+                <i data-lucide="smartphone"></i>
+                <span>E-Shartnoma (SMS)</span>
+              </button>
+              <button class="btn btn-primary" id="addNewDocumentBtnDirect">
+                <i data-lucide="upload-cloud"></i>
+                <span>Hujjat yuklash</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Search filter interface -->
+          <div class="card-widget" style="flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+              <i data-lucide="search" style="color: var(--text-muted);"></i>
+              <input type="text" class="form-input" placeholder="Chizmalar, smeta yoki shartnomalarni izlash..." id="documentsSearchVaultInput" style="border: none; background: transparent; padding: 0; width: 100%;">
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary btn-sm filter-doc-btn active" data-type="all">Barchasi</button>
+              <button class="btn btn-secondary btn-sm filter-doc-btn" data-type="pdf">PDF Shartnomalar</button>
+              <button class="btn btn-secondary btn-sm filter-doc-btn" data-type="dwg">DWG Chizmalar</button>
+              <button class="btn btn-secondary btn-sm filter-doc-btn" data-type="estimate">Smetalari</button>
+            </div>
+          </div>
+
+          <!-- Documents list -->
+          <div style="display: flex; flex-direction: column; gap: 12px;" id="documentVaultListContainer">
+            <!-- Documents load here -->
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 13: STATE-AWARE AI ASSISTANT -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-ai-assistant">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="bot"></i>
+              <h3>AI-Konsultant BuildFlow Zekosi</h3>
+            </div>
+          </div>
+
+          <!-- Interactive AI chat layout -->
+          <div class="ai-assistant-wrapper">
+            <!-- Chat panel -->
+            <div class="ai-chat-window">
+              <div class="ai-chat-header">
+                <div class="ai-chat-title">
+                  <div class="pulse-dot"></div>
+                  <span>Assistent aloqada</span>
+                </div>
+                <span style="font-size: 11.5px; color: var(--text-secondary);">Smeta, ombor va brigadalarni tahlil qiladi</span>
+              </div>
+              <div class="ai-chat-body" id="aiChatWindowMessagesContainer">
+                <div class="chat-bubble assistant">
+                  <p>Assalomu alaykum! Men — **BuildFlow OS** tizimining sun'iy idrok yordamchisiman.</p>
+                  <p>Men joriy obyekt holatini to'liq auditi qildim. O'ngdagi **"Ekspress-audit"** tugmalarini bosing yoki mendan budjet, materiallar yetishmovchiligi haqida so'rang!</p>
+                </div>
+              </div>
+              <div class="ai-chat-footer">
+                <input type="text" class="ai-chat-input" id="aiAssistantChatInputField" placeholder="Smeta og'ishlari yoki kechikish xatarlari haqida so'rang...">
+                <button class="ai-chat-send-btn" id="aiAssistantSendMessageBtn">
+                  <i data-lucide="send"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Predefined AI triggers cards sidebar -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card-widget" style="padding: 20px;">
+                <h4 style="font-family: 'Outfit', sans-serif; font-size: 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                  <i data-lucide="activity" style="color: var(--primary); width:16px;"></i>
+                  Ekspress-buyruqlar
+                </h4>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <button class="btn btn-secondary" style="justify-content: flex-start;" id="aiCmdAuditBudgetBtn">
+                    <i data-lucide="pie-chart" style="width:14px;"></i> Budjet auditi
+                  </button>
+                  <button class="btn btn-secondary" style="justify-content: flex-start;" id="aiCmdAuditStockBtn">
+                    <i data-lucide="package-open" style="width:14px;"></i> Ombor holati tahlili
+                  </button>
+                  <button class="btn btn-secondary" style="justify-content: flex-start;" id="aiCmdAuditWorkersBtn">
+                    <i data-lucide="user-check" style="width:14px;"></i> Brigadalar davomati
+                  </button>
+                  <button class="btn btn-secondary" style="justify-content: flex-start;" id="aiCmdAuditDelaysBtn">
+                    <i data-lucide="calendar" style="width:14px;"></i> Muddatlar tahlili
+                  </button>
+                </div>
+              </div>
+
+              <!-- AI Status Summary report -->
+              <div class="card-widget" style="padding: 20px; background: rgba(0, 113, 227, 0.04); border-color: rgba(0, 113, 227, 0.1);">
+                <h4 style="font-family: 'Outfit', sans-serif; font-size: 13px; margin-bottom: 8px; color: var(--primary);">Qisqacha AI-Xulosa</h4>
+                <div style="font-size: 12.5px; line-height: 1.5; color: var(--text-secondary);" id="aiMiniSummaryContainer">
+                  Barcha ko'rsatkichlar me'yorda. Loyihadan kritik chetlanishlar aniqlanmadi.
+                </div>
+              </div>
+              <!-- API Key Management -->
+              <div class="card-widget" style="padding: 16px; border-color: rgba(124,58,237,0.2); background:rgba(124,58,237,0.03);">
+                <h4 style="font-size:12px; color:var(--text-secondary); margin-bottom:8px; text-transform:uppercase;">Claude API Kaliti</h4>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-secondary btn-sm" style="flex:1; justify-content:center; font-size:12px;" onclick="const k=prompt('Claude API kalitingizni kiriting (sk-ant-...):'); if(k) { localStorage.setItem('buildflow_claude_key', k); alert('Saqlandi! Endi AI chat ishlaydi.'); }">
+                    <i data-lucide="key" style="width:12px;"></i> API Kalit kiritish
+                  </button>
+                  <button class="btn btn-secondary btn-sm" style="font-size:12px; color:var(--danger);" onclick="localStorage.removeItem('buildflow_claude_key'); alert('API kalit o\'chirildi.');">
+                    <i data-lucide="trash-2" style="width:12px;"></i>
+                  </button>
+                </div>
+                <p style="font-size:10px; color:var(--text-secondary); margin-top:6px;">Model: claude-3-5-haiku-20241022 | Kalit brauzerda saqlanadi</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- VIEW 14: SECURITY AUDIT LOGS -->
+        <!-- ============================================ -->
+        <section class="view-panel" id="view-security">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="shield-check"></i>
+              <h3>Xavfsizlik & Tizim Jurnali (Audit Logs)</h3>
+            </div>
+            <button class="btn btn-danger" id="securityWipeStateBtn">
+              <i data-lucide="trash-2"></i>
+              <span>Barcha ma'lumotlarni o'chirish</span>
+            </button>
+          </div>
+
+          <!-- Telegram Bot Integration Module -->
+          <div class="card-widget" style="margin-bottom: 24px; border: 1px solid #0088cc; background: rgba(0, 136, 204, 0.05);">
+            <div class="widget-header">
+              <div class="widget-title">
+                <div style="width:32px; height:32px; background:#0088cc; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white;">
+                  <i data-lucide="send" style="width:16px;"></i>
+                </div>
+                <h3>Telegram Bot Orqali Kunlik Hisobotlar</h3>
+              </div>
+              <button class="btn" style="background:#0088cc; color:white;" onclick="alert('Ushbu funksiya test rejimida. Bot sizning ID raqamingizni saqlab oldi. Endi har kuni 18:00 da hisobot kelasiz!')">
+                <i data-lucide="link"></i> <span>Botni Ulash</span>
+              </button>
+            </div>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-top: 10px;">@BuildFlow_OS_Bot ga ulaning va har kuni kechqurun obyekt holati, ishchilar davomati va budjet qoldig'i haqida avtomatik PDF hisobot oling.</p>
+          </div>
+
+          <!-- Active security info cards -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <h4 style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; text-transform:uppercase;">Joriy sessiya</h4>
+              <div class="metric-value" style="font-size: 18px;">Xavfsiz (SSL)</div>
+              <p style="font-size: 11px; color: var(--text-secondary);">IP: 192.168.1.105</p>
+            </div>
+            <div class="metric-card">
+              <h4 style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; text-transform:uppercase;">Ma'lumotlar saqlanishi</h4>
+              <div class="metric-value" style="font-size: 18px; color: var(--success-text);">Avto-saqlash</div>
+              <p style="font-size: 11px; color: var(--text-secondary);">LocalStorage sinxronizatsiyasi</p>
+            </div>
+            <div class="metric-card">
+              <h4 style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; text-transform:uppercase;">Huquqlar</h4>
+              <div class="metric-value" style="font-size: 18px; color: var(--primary);" id="securityRightsCount">To'liq huquq</div>
+              <p style="font-size: 11px; color: var(--text-secondary);">Rollarni boshqarish faol</p>
+            </div>
+          </div>
+
+          <!-- Action list -->
+          <div class="card-widget">
+            <div class="widget-header">
+              <div class="widget-title">
+                <i data-lucide="list-collapse"></i>
+                <h3>Tizim Hodisalari Jurnali</h3>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; max-height: 350px; overflow-y: auto;" id="securityAuditLogsListContainer">
+              <!-- Logs items loaded dynamically -->
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 17: MENING PROFILIM -->
+        <section class="view-panel" id="view-profile">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="user"></i>
+              <h3 data-i18n="profile">Mening Profilim</h3>
+            </div>
+          </div>
+
+          <div class="dashboard-row" style="grid-template-columns: 320px 1fr; gap: 24px; margin-top: 20px;">
+            <!-- Left Column: Avatar & Summary Info Card -->
+            <div class="card-widget" style="text-align: center; padding: 32px 20px;">
+              <div class="profile-avatar-large" id="profileAvatarLarge" style="width: 110px; height: 110px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), #8b5cf6); color: white; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 700; margin: 0 auto 16px auto; box-shadow: var(--shadow-md);">A</div>
+              <h3 id="profileNameHeader" style="font-size: 20px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">Alisher K.</h3>
+              <p id="profileEmailSub" style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px;">admin@buildflow.uz</p>
+              <span class="status-badge success" id="profileRoleBadge" style="font-size: 13px; padding: 6px 12px; border-radius: 20px; font-weight: 600;">👑 Biznes egasi</span>
+              
+              <div style="margin-top: 32px; border-top: 1px solid var(--border-color); padding-top: 20px; text-align: left;">
+                <h4 style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 12px; font-weight: 600; letter-spacing: 0.5px;">Sessiya ma'lumotlari</h4>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
+                  <span style="color: var(--text-secondary);">Foydalanuvchi ID:</span>
+                  <span id="profileSessionId" style="font-weight: 500;">u1</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
+                  <span style="color: var(--text-secondary);">Xavfsizlik darajasi:</span>
+                  <span style="color: var(--success-text); font-weight: 500;">Yuqori (SSL)</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
+                  <span style="color: var(--text-secondary);">IP Manzil:</span>
+                  <span style="font-weight: 500;">192.168.1.105</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Profile Edit & Permissions Info -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              <!-- Edit Profile Fields Card -->
+              <div class="card-widget">
+                <div class="widget-header">
+                  <div class="widget-title">
+                    <i data-lucide="user-cog"></i>
+                    <h3>Profil ma'lumotlarini tahrirlash</h3>
+                  </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;">
+                  <div>
+                    <label class="form-label" style="display:block; margin-bottom:6px; font-size:13px; font-weight:500;">To'liq ism familiya</label>
+                    <input type="text" id="profileEditName" class="form-input" placeholder="Ism Familiya">
+                  </div>
+                  <div>
+                    <label class="form-label" style="display:block; margin-bottom:6px; font-size:13px; font-weight:500;">Email manzili</label>
+                    <input type="email" id="profileEditEmail" class="form-input" placeholder="email@address.com">
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;">
+                  <div>
+                    <label class="form-label" style="display:block; margin-bottom:6px; font-size:13px; font-weight:500;">Yangi parol (ixtiyoriy, kamida 6 belgi)</label>
+                    <input type="password" id="profileEditPassword" class="form-input" placeholder="••••••••">
+                  </div>
+                  <div>
+                    <label class="form-label" style="display:block; margin-bottom:6px; font-size:13px; font-weight:500;">Sizning rolingiz</label>
+                    <input type="text" id="profileEditRoleText" class="form-input" style="background: var(--bg-app); cursor: not-allowed;" readonly>
+                  </div>
+                </div>
+
+                <div style="margin-top: 24px; display: flex; justify-content: flex-end;">
+                  <button class="btn btn-primary" onclick="saveUserProfileChanges()">
+                    <i data-lucide="save"></i> <span>Tafsilotlarni Saqlash</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- My Access Rights Card -->
+              <div class="card-widget">
+                <div class="widget-header">
+                  <div class="widget-title">
+                    <i data-lucide="shield-alert"></i>
+                    <h3>Tizimdagi ruxsatlaringiz (Rollar siyosati)</h3>
+                  </div>
+                </div>
+                
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">Sizga berilgan funksional ruxsatnomalar va cheklovlar ro'yxati:</p>
+                
+                <div id="profilePermissionsGrid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                  <!-- Dynamically populated permissions -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ADMIN PANEL -->
+        <section class="view-panel" id="view-admin">
+          <div class="widget-header" style="border-bottom: none; padding-bottom: 0;">
+            <div class="widget-title">
+              <i data-lucide="settings-2" style="color:#dc2626;"></i>
+              <h3 style="color:#dc2626;">👑 SuperAdmin Boshqaruv Paneli</h3>
+            </div>
+          </div>
+          <div class="metrics-grid" style="margin-top:20px;">
+            <div class="metric-card">
+              <div class="metric-header"><span>Jami Foydalanuvchilar</span><div class="metric-icon-box" style="color:#7c3aed;background:#ede9fe;"><i data-lucide="users"></i></div></div>
+              <div class="metric-value" id="adminStatUsers">0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-header"><span>Jami Loyihalar</span><div class="metric-icon-box" style="color:#2563eb;background:#dbeafe;"><i data-lucide="building-2"></i></div></div>
+              <div class="metric-value" id="adminStatProjects">0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-header"><span>Umumiy Budjet</span><div class="metric-icon-box" style="color:#059669;background:#d1fae5;"><i data-lucide="banknote"></i></div></div>
+              <div class="metric-value currency-val" id="adminStatBudget">$0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-header"><span>Ro'yxatdagi Userlar</span><div class="metric-icon-box" style="color:#ea580c;background:#ffedd5;"><i data-lucide="activity"></i></div></div>
+              <div class="metric-value" id="adminStatSessions">0</div>
+            </div>
+          </div>
+          <div class="card-widget" style="margin-top:20px;">
+            <div class="widget-header"><div class="widget-title"><i data-lucide="user-cog"></i><h3>Foydalanuvchilar Boshqaruvi</h3></div></div>
+            <div class="table-wrapper">
+              <table class="custom-table">
+                <thead><tr><th>Ism</th><th>Email</th><th>Rol</th><th>Amallar</th></tr></thead>
+                <tbody id="adminUsersTableTbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-widget" style="margin-top:20px; padding:20px; border-color:rgba(220,38,38,0.3); background:rgba(254,242,242,0.5);">
+            <h4 style="font-size:14px;color:#dc2626;margin-bottom:12px;">⚠️ Xavfli Zona</h4>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn" style="background:#dc2626;color:#fff;" onclick="if(confirm('DIQQAT! Barcha ma\\'lumotlar o\\'chadi!')) { localStorage.clear(); window.location.reload(); }">🗑️ Barcha ma'lumotlarni o'chirish</button>
+              <button class="btn btn-secondary" onclick="adminExportAllData()">📦 Ma'lumotlarni eksport qilish</button>
+            </div>
+          </div>
+          <!-- SaaS Billing Simulation -->
+          <div class="card-widget" style="margin-top:20px; padding:20px;">
+            <h4 style="font-size:14px; margin-bottom:14px; display:flex; align-items:center; gap:8px;"><i data-lucide="credit-card" style="color:var(--primary); width:16px;"></i> SaaS Billing & Obunalar</h4>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px;">
+              <div style="background:linear-gradient(135deg,#f0f9ff,#e0f2fe); border:1px solid #bae6fd; border-radius:12px; padding:16px; text-align:center;">
+                <div style="font-size:11px; color:#0369a1; font-weight:700; text-transform:uppercase; margin-bottom:8px;">Starter</div>
+                <div style="font-size:22px; font-weight:800; color:#0c4a6e;">$29<span style="font-size:12px;">/oy</span></div>
+                <div style="font-size:11px; color:#0369a1; margin-top:6px;">3 loyiha · 10 foydalanuvchi</div>
+                <div style="margin-top:10px; font-size:11px; background:#bae6fd; color:#0369a1; border-radius:6px; padding:4px;">Joriy tarif</div>
+              </div>
+              <div style="background:linear-gradient(135deg,#faf5ff,#ede9fe); border:2px solid #c4b5fd; border-radius:12px; padding:16px; text-align:center;">
+                <div style="font-size:11px; color:#7c3aed; font-weight:700; text-transform:uppercase; margin-bottom:8px;">Pro ⭐</div>
+                <div style="font-size:22px; font-weight:800; color:#4c1d95;">$99<span style="font-size:12px;">/oy</span></div>
+                <div style="font-size:11px; color:#7c3aed; margin-top:6px;">20 loyiha · Cheksiz foydalanuvchi</div>
+                <button class="btn" style="margin-top:10px; font-size:11px; background:#7c3aed; color:#fff; padding:4px 10px;" onclick="alert('Pro tarif aktivlanmoqda... (simulyatsiya)')">Ulash</button>
+              </div>
+              <div style="background:linear-gradient(135deg,#fff7ed,#ffedd5); border:1px solid #fed7aa; border-radius:12px; padding:16px; text-align:center;">
+                <div style="font-size:11px; color:#ea580c; font-weight:700; text-transform:uppercase; margin-bottom:8px;">Enterprise</div>
+                <div style="font-size:22px; font-weight:800; color:#7c2d12;">$299<span style="font-size:12px;">/oy</span></div>
+                <div style="font-size:11px; color:#ea580c; margin-top:6px;">Cheksiz · On-premise · API</div>
+                <button class="btn" style="margin-top:10px; font-size:11px; background:#ea580c; color:#fff; padding:4px 10px;" onclick="alert('Bizning menejer siz bilan bog\'lanadi!')">Murojaat</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODALS DIALOGS LAYER (UZBEK) -->
+  <!-- ============================================ -->
+
+  <!-- MODAL 0: WELCOME TUTORIAL -->
+  <div class="modal-overlay" id="modalWelcomeTutorial">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3>👋 BuildFlow OS ga xush kelibsiz!</h3>
+        <button class="close-modal-btn" onclick="closeModal('modalWelcomeTutorial')">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align: center; padding: 20px;">
+        <div style="display:flex; justify-content:center; margin-bottom: 16px;">
+          <i data-lucide="compass" style="width: 48px; height: 48px; color: var(--primary);"></i>
+        </div>
+        <h4 style="margin-bottom: 12px; font-size: 18px;">Qurilishni raqamli nazorat qiling</h4>
+        <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 14px; line-height: 1.5;">
+          Bu tizim orqali siz obyekt progresi, budjet, ombor qoldiqlari va ishchilar davomatini bitta joyda boshqarasiz.
+        </p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; margin-bottom: 10px;">
+          <div class="card-widget" style="padding: 12px; box-shadow: none; border: 1px solid var(--border-color); background: #f8fafc;">
+            <i data-lucide="layout-dashboard" style="color: var(--primary); margin-bottom: 8px;"></i>
+            <h5 style="margin-bottom: 4px; font-size:13px;">Asosiy panel</h5>
+            <p style="font-size: 11px; color: var(--text-secondary);">Barcha ko'rsatkichlar va amallar</p>
+          </div>
+          <div class="card-widget" style="padding: 12px; box-shadow: none; border: 1px solid var(--border-color); background: #f8fafc;">
+            <i data-lucide="bot" style="color: var(--success); margin-bottom: 8px;"></i>
+            <h5 style="margin-bottom: 4px; font-size:13px;">AI Assistent</h5>
+            <p style="font-size: 11px; color: var(--text-secondary);">Smeta nazorati uchun yordamchi</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: center; border-top: none; padding-top: 0;">
+        <button class="btn btn-primary" onclick="closeModal('modalWelcomeTutorial')" style="width: 100%; justify-content: center;">Tushunarli, boshlaymiz!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: CREATE PROJECT -->
+  <div class="modal-overlay" id="modalCreateProject">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>➕ Yangi loyiha yaratish</h3>
+        <button class="close-modal-btn" onclick="closeModal('modalCreateProject')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Obyekt nomi</label>
+          <input type="text" class="form-input" id="p_name" placeholder="Masalan: 'Toshkent City Sky Residence'" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Obyekt turi</label>
+            <select class="form-select" id="p_type">
+              <option value="Turar joy">Turar joy binosi</option>
+              <option value="Tijorat">Tijorat binosi</option>
+              <option value="Zavod">Zavod / Fabrika</option>
+              <option value="Yo'l">Yo'l infratuzilmasi</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Smeta budjeti ($)</label>
+            <input type="number" class="form-input" id="p_budget" placeholder="500000" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Manzil</label>
+          <input type="text" class="form-input" id="p_address" placeholder="Toshkent sh., Yunusobod tumani" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Umumiy maydon (m²)</label>
+            <input type="number" class="form-input" id="p_area" placeholder="1200">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Qavatlar soni</label>
+            <input type="number" class="form-input" id="p_floors" placeholder="3">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Qurilish boshlanishi</label>
+            <input type="date" class="form-input" id="p_start" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Topshirish muddati (Dedlayn)</label>
+            <input type="date" class="form-input" id="p_end" required>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalCreateProject')">Bekor qilish</button>
+        <button class="btn btn-primary" id="saveNewProjectSubmitBtn">Loyiha qo'shish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: BUY MATERIAL -->
+  <div class="modal-overlay" id="modalBuyMaterial">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🛒 Material Xarid Qilish</h3>
+        <button class="close-modal-btn" onclick="closeModal('modalBuyMaterial')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Materialni tanlang</label>
+          <select class="form-select" id="m_select">
+            <!-- Loaded dynamically from materials inventory -->
+          </select>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Xarid hajmi</label>
+            <input type="number" class="form-input" id="m_quantity" placeholder="10" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ta'minotchi kompaniya</label>
+            <select class="form-select" id="m_supplier">
+              <!-- Populated via suppliers list -->
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Birlik narxi ($)</label>
+          <input type="number" class="form-input" id="m_price" placeholder="150" required>
+        </div>
+        <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.4;">
+          * Ushbu xarid obyekt budjetidan pul yechadi, ombordagi qoldiqni oshiradi va xaridlar jurnaliga qayd qilinadi.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalBuyMaterial')">Bekor qilish</button>
+        <button class="btn btn-primary" id="saveBuyMaterialSubmitBtn">Xaridni rasmiylashtirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD NEW WORKER -->
+  <div class="modal-overlay" id="modalAddWorker">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>👷 Shtatga ishchi qo'shish</h3>
+        <button class="close-modal-btn" onclick="closeModal('modalAddWorker')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Ishchining F.I.O</label>
+          <input type="text" class="form-input" id="w_name" placeholder="Masalan: Sardor Rahimov" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Telefon raqami</label>
+            <input type="text" class="form-input" id="w_phone" placeholder="+998 90 123-45-67" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Lavozimi / Kasbi</label>
+            <input type="text" class="form-input" id="w_pos" placeholder="G'isht teruvchi, Payvandchi" required>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Biriktirilgan Brigada</label>
+            <select class="form-select" id="w_brigade">
+              <option value="Brigada A (Poydevor)">Brigada A (Poydevor)</option>
+              <option value="Brigada B (Karkas)">Brigada B (Karkas)</option>
+              <option value="Brigada V (Pardozlash)">Brigada V (Pardozlash)</option>
+              <option value="Brigadasiz">Brigadasiz</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ish staji</label>
+            <input type="text" class="form-input" id="w_exp" placeholder="5 yil">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Soatlik ish haqi stavkasi ($/soat)</label>
+          <input type="number" class="form-input" id="w_salary" placeholder="2.5" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalAddWorker')">Bekor qilish</button>
+        <button class="btn btn-primary" id="saveAddWorkerSubmitBtn">Ishga qabul qilish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PAYROLL TRANSACTION (BONUS / FINE) -->
+  <div class="modal-overlay" id="modalPayrollAction">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>💰 To'lovlar, Avans yoki Jarima yozish</h3>
+        <button class="close-modal-btn" onclick="closeModal('modalPayrollAction')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Ishchini tanlang</label>
+          <select class="form-select" id="pay_worker_select"></select>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">To'lov turi</label>
+            <select class="form-select" id="pay_type">
+              <option value="Salary">Oylik maosh</option>
+              <option value="Advance">Avans</option>
+              <option value="Bonus">Mukofot puli</option>
+              <option value="Fine">Jarima</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Summa ($)</label>
+            <input type="number" class="form-input" id="pay_amount" placeholder="200" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amaliyot uchun izoh</label>
+          <input type="text" class="form-input" id="pay_desc" placeholder="Texnika xavfsizligini buzganligi uchun" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalPayrollAction')">Bekor qilish</button>
+        <button class="btn btn-primary" id="savePayrollSubmitBtn">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: MANUAL TRANSACTION (EXPENSE / INCOME) -->
+  <div class="modal-overlay" id="modalAddTransaction">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>💰 Moliyaviy Operatsiya qo'shish</h3>
+        <button class="close-modal-btn" onclick="closeModal('modalAddTransaction')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Operatsiya turi</label>
+            <select class="form-select" id="t_type">
+              <option value="expense">Xarajat (Chiqim)</option>
+              <option value="income">Daromad (Kirim)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Summa ($)</label>
+            <input type="number" class="form-input" id="t_amount" placeholder="5000" required>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Kategoriya</label>
+            <select class="form-select" id="t_category">
+              <option value="Materials">Materiallar</option>
+              <option value="Salaries">Ish haqi & HR</option>
+              <option value="Equipment">Texnika & Ijaralar</option>
+              <option value="Logistics">Logistika</option>
+              <option value="Taxes">Soliqlar & Bojlar</option>
+              <option value="Rent">Ofis ijarasi / Boshqa</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kontragent kompaniya</label>
+            <input type="text" class="form-input" id="t_agent" placeholder="Masalan: MCHJ 'Qurilish-Ta'minot'" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">To'lov maqsadi</label>
+          <input type="text" class="form-input" id="t_desc" placeholder="Miniekvavatorning may oyi ijarasi" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalAddTransaction')">Bekor qilish</button>
+        <button class="btn btn-primary" id="saveTransactionSubmitBtn">Qayd etish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: ADD TASK -->
+  <div class="modal-overlay" id="modalAddTask">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📋 Yangi Vazifa (Task) Yaratish</h3>
+        <button class="close-modal-btn" onclick="closeModal('modalAddTask')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Vazifa ta'rifi</label>
+          <input type="text" class="form-input" id="tk_title" placeholder="Poydevor uchun armatura to'qishni boshlash" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Mas'ul xodim</label>
+            <select class="form-select" id="tk_assignee"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ustuvorlik darajasi</label>
+            <select class="form-select" id="tk_priority">
+              <option value="high">Yuqori (Shoshilinch)</option>
+              <option value="medium">O'rta</option>
+              <option value="low">Past</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Muddat (Dedlayn)</label>
+          <input type="date" class="form-input" id="tk_deadline" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalAddTask')">Bekor qilish</button>
+        <button class="btn btn-primary" id="saveTaskSubmitBtn">Vazifani topshirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: ADD DOCUMENT -->
+  <div class="modal-overlay" id="modalAddDocument">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📂 Hujjat Yuklash</h3>
+        <button class="close-modal-btn" onclick="closeModal('modalAddDocument')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Hujjat nomi</label>
+          <input type="text" class="form-input" id="d_name" placeholder="Sement yetkazish shartnomasi №4" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Fayl formati / Turi</label>
+            <select class="form-select" id="d_type">
+              <option value="pdf">PDF (Shartnoma / Ruxsatnoma)</option>
+              <option value="dwg">DWG (Chizma)</option>
+              <option value="estimate">Excel (Smeta)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fayl hajmi (matn)</label>
+            <input type="text" class="form-input" id="d_size" placeholder="Masalan: 4.2 MB">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalAddDocument')">Bekor qilish</button>
+        <button class="btn btn-primary" id="saveDocumentSubmitBtn">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: QR SCANNER -->
+  <div class="modal-overlay" id="modalQrScanner">
+    <div class="modal-content" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3><i data-lucide="qr-code"></i> Ishchi QR Skaner</h3>
+        <button class="close-modal-btn" onclick="closeModal('modalQrScanner')">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align: center;">
+        <div id="qr-reader" style="width: 100%; min-height: 250px;"></div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-top: 10px;" id="qr-status">Kamerani ishchi QR kodiga qarating</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalQrScanner')">Yopish</button>
+        <button class="btn btn-primary" id="startQrScannerBtn">Skanerni yoqish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8B: AI ESTIMATE GENERATOR -->
+  <div class="modal-overlay" id="modalAiEstimate">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i data-lucide="sparkles"></i> AI-Smeta Generator</h3>
+        <button class="close-modal-btn" onclick="closeModal('modalAiEstimate')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Obyekt turi</label>
+          <select class="form-select" id="aiEstType">
+            <option value="house">Xususiy hovli</option>
+            <option value="building">Ko'p qavatli bino</option>
+            <option value="warehouse">Sklad / Angar</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Maydoni (kv.m)</label>
+          <input type="number" class="form-input" id="aiEstArea" placeholder="Masalan: 450" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Qavatlar soni</label>
+          <input type="number" class="form-input" id="aiEstFloors" placeholder="Masalan: 2" required>
+        </div>
+        <div class="form-group" style="background:#f8fafc; padding:12px; border-radius:8px;">
+          <h4 style="font-size:13px; margin-bottom:8px;">AI Natijasi:</h4>
+          <div id="aiEstResult" style="font-size:14px; font-weight:500; min-height:60px;">Parametrlarni kiritib, "Generatsiya" tugmasini bosing...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalAiEstimate')">Yopish</button>
+        <button class="btn btn-primary" onclick="generateAiEstimate()">Smeta Generatsiya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 9: MATERIAL CALCULATOR -->
+    <div class="modal-overlay" id="modalCalcMaterial">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>📐 Material Kalkulyatori</h3>
+          <button class="close-modal-btn" onclick="closeModal('modalCalcMaterial')">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="calcMatSelect">Materialni tanlang</label>
+            <select class="form-select" id="calcMatSelect"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="calcQty">Miqdor</label>
+            <input type="number" class="form-input" id="calcQty" placeholder="10" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="calcPrice">Birlik narxi ($)</label>
+            <input type="number" class="form-input" id="calcPrice" placeholder="150" required>
+          </div>
+          <div class="form-group" style="margin-top:12px;">
+            <button class="btn btn-primary" id="calcMaterialBtn">Hisoblash</button>
+          </div>
+          <div class="calculator-results" id="calcResult" style="margin-top:12px; font-weight:bold;"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('modalCalcMaterial')">Yopish</button>
+        </div>
+      </div>
+    </div>
+<!-- MODAL 8: DEPLOY FLEET SPECIAL MACHINERY -->
+  <div class="modal-overlay" id="modalAddMachine">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🚜 Maxsus Texnika Qo'shish</h3>
+        <button class="close-modal-btn" onclick="closeModal('modalAddMachine')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Texnika nomi</label>
+          <input type="text" class="form-input" id="mc_name" placeholder="Masalan: CAT 320 Ekskavatori" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Egalik turi</label>
+            <select class="form-select" id="mc_rented">
+              <option value="own">O'zimizniki (Kompaniya aktivi)</option>
+              <option value="rent">Ijara texnikasi</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kunlik ijara haqi ($)</label>
+            <input type="number" class="form-input" id="mc_cost" placeholder="250">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Yoqilg'i darajasi (%)</label>
+            <input type="number" class="form-input" id="mc_fuel" placeholder="85">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ishchi holati</label>
+            <select class="form-select" id="mc_status">
+              <option value="active">Ish jarayonida</option>
+              <option value="idle">Bosh turibdi (Prostoy)</option>
+              <option value="repair">Ta'mirlanmoqda</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modalAddMachine')">Bekor qilish</button>
+        <button class="btn btn-primary" id="saveMachineSubmitBtn">Obyektga chiqarish</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
+  
+  <script src="app.js"></script>
+</body>
+</html>

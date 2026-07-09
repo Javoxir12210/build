@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BuildFlow OS - Qurilish Loyihalarini Boshqarish Tizimi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-glow: rgba(37, 99, 235, 0.15);
+      --bg-dark: #090d16;
+      --bg-card: rgba(255, 255, 255, 0.03);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Ambient background glows */
+    .glow-bg {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.18) 0%, transparent 70%);
+      top: -200px;
+      left: -100px;
+      z-index: -1;
+      filter: blur(80px);
+    }
+    .glow-bg-right {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.12) 0%, transparent 70%);
+      top: 600px;
+      right: -100px;
+      z-index: -1;
+      filter: blur(80px);
+    }
+
+    /* Navbar */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(9, 13, 22, 0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .logo-badge {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+    }
+
+    .logo-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .logo-text span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: -2px;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 32px;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    nav ul li a:hover {
+      color: #fff;
+    }
+
+    .header-ctas {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .btn-text {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 10px 16px;
+      transition: opacity 0.2s;
+    }
+    .btn-text:hover {
+      opacity: 0.8;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+      transition: all 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 160px 8% 80px 8%;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 60px;
+      align-items: center;
+      position: relative;
+    }
+
+    .hero-content h2 {
+      font-size: 54px;
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 24px;
+      letter-spacing: -1.5px;
+      background: linear-gradient(135deg, #fff 40%, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-content p.lead {
+      font-size: 18px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 40px;
+      max-width: 580px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 20px;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      border: 1px solid var(--border-color);
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-2px);
+    }
+
+    /* Dashboard Mock-up Preview */
+    .hero-preview {
+      display: flex;
+      justify-content: center;
+      perspective: 1000px;
+    }
+
+    .dashboard-mockup {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      transform: rotateY(-8deg) rotateX(4deg);
+      transition: transform 0.5s ease;
+    }
+    .dashboard-mockup:hover {
+      transform: rotateY(0deg) rotateX(0deg) scale(1.02);
+    }
+
+    .mock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    .mock-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mock-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+    }
+    .mock-dots span:nth-child(1) { background: #ef4444; }
+    .mock-dots span:nth-child(2) { background: #eab308; }
+    .mock-dots span:nth-child(3) { background: #22c55e; }
+
+    .mock-title {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.05);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .mock-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .mock-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .mock-card span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .mock-card h4 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mock-progress-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 3px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .mock-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      width: 78%;
+      border-radius: 3px;
+    }
+
+    .mock-activity {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .mock-activity-header {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .mock-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .mock-item:last-child { border-bottom: none; }
+
+    .mock-item span.title { font-weight: 500; }
+    .mock-item span.amount { font-weight: 700; color: #22c55e; }
+    .mock-item span.amount.neg { color: #ef4444; }
+
+    /* Features Section */
+    .features {
+      padding: 100px 8%;
+      position: relative;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-header h3 {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+
+    .section-header p {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 40px 30px;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(37, 99, 235, 0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .feature-icon-box {
+      width: 48px;
+      height: 48px;
+      background: rgba(37, 99, 235, 0.15);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #60a5fa;
+      margin-bottom: 24px;
+      font-size: 24px;
+    }
+
+    .feature-card h4 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Stats Banner */
+    .stats-banner {
+      padding: 60px 8%;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(124, 58, 237, 0.05));
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 40px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 40px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #fff, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Pricing Section */
+    .pricing {
+      padding: 100px 8%;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .pricing-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 40px 30px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.3s;
+    }
+
+    .pricing-card.premium {
+      background: rgba(37, 99, 235, 0.04);
+      border-color: rgba(37, 99, 235, 0.4);
+      box-shadow: 0 15px 40px rgba(37, 99, 235, 0.1);
+    }
+    .pricing-card.premium::after {
+      content: 'Eng Ommabop';
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .pricing-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .plan-name {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .plan-price {
+      font-size: 38px;
+      font-weight: 800;
+      margin-bottom: 24px;
+    }
+
+    .plan-price span {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .pricing-features {
+      list-style: none;
+      margin-bottom: 32px;
+      flex: 1;
+    }
+
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .pricing-features li i {
+      color: #22c55e;
+      font-size: 16px;
+    }
+
+    /* Footer */
+    footer {
+      padding: 60px 8%;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      background: rgba(0,0,0,0.2);
+    }
+
+    /* Auth Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(5, 8, 15, 0.85);
+      backdrop-filter: blur(25px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .auth-modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255,255,255,0.05);
+      position: relative;
+      transform: translateY(20px) scale(0.95);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-overlay.active .auth-modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .close-modal-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 32px;
+      height: 32px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 50%;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .close-modal-btn:hover {
+      background: rgba(255,255,255,0.1);
+      transform: rotate(90deg);
+    }
+
+    /* Auth Forms styles */
+    .tabs {
+      display: flex;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.5);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .auth-label {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 13px;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 18px;
+      box-sizing: border-box;
+      transition: all 0.2s;
+    }
+
+    .auth-input:focus {
+      border-color: var(--primary);
+      background: rgba(0, 0, 0, 0.3);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    }
+
+    .auth-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .demo-info {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 11.5px;
+      margin-top: 14px;
+      line-height: 1.4;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 120px;
+        text-align: center;
+      }
+      .hero-content h2 {
+        font-size: 38px;
+      }
+      .hero-actions {
+        justify-content: center;
+      }
+      .hero-preview {
+        margin-top: 40px;
+      }
+      header {
+        padding: 15px 4%;
+      }
+      nav {
+        display: none; /* Hide standard nav list on mobile */
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-bg"></div>
+  <div class="glow-bg-right"></div>
+
+  <!-- Global Header -->
+  <header>
+    <a href="#" class="logo-container">
+      <div class="logo-badge">🏗️</div>
+      <div class="logo-text">
+        <h1>BuildFlow OS</h1>
+        <span>Qurilish Boshqaruv Tizimi</span>
+      </div>
+    </a>
+    <nav>
+      <ul>
+        <li><a href="#features">Imkoniyatlar</a></li>
+        <li><a href="#pricing">Tariflar</a></li>
+        <li><a href="#stats">Natijalar</a></li>
+      </ul>
+    </nav>
+    <div class="header-ctas">
+      <button class="btn-text" onclick="openAuthModal('login')">Kirish</button>
+      <button class="btn-primary" onclick="openAuthModal('register')">
+        <span>Ro'yxatdan o'tish</span> <i data-lucide="arrow-right" style="width:16px;"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h2>Qurilish loyihalaringizni raqamli va aqlli boshqaring.</h2>
+      <p class="lead">BuildFlow OS - loyihalar, moliyaviy oqimlar, kassa, ombor qoldiqlari, ishchilar tabeli va AI maslahatchini o'z ichiga olgan eng to'liq va premium boshqaruv tizimi.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" style="padding: 14px 28px; font-size:15px;" onclick="openAuthModal('register')">
+          <span>Hozir Boshlash</span> <i data-lucide="sparkles" style="width:16px;"></i>
+        </button>
+        <button class="btn-secondary" style="padding: 14px 28px; font-size:15px;" onclick="openAuthModal('login')">
+          <i data-lucide="play-circle" style="width:18px;"></i> <span>Demo Versiya</span>
+        </button>
+      </div>
+    </div>
+    
+    <div class="hero-preview">
+      <div class="dashboard-mockup">
+        <div class="mock-header">
+          <div class="mock-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="mock-title">BuildFlow Dashboard (Live Preview)</div>
+        </div>
+        <div class="mock-stats-grid">
+          <div class="mock-card">
+            <span>Obyekt progresi</span>
+            <h4>78%</h4>
+            <div class="mock-progress-bar">
+              <div class="mock-progress-fill"></div>
+            </div>
+          </div>
+          <div class="mock-card">
+            <span>Kassa Balansi</span>
+            <h4 style="color:#22c55e;">$142,400</h4>
+          </div>
+        </div>
+        <div class="mock-activity">
+          <div class="mock-activity-header">
+            <span>So'nggi Tranzaksiyalar</span>
+            <span style="color:#60a5fa;">Barchasi</span>
+          </div>
+          <div class="mock-item">
+            <span class="title">Beton sotib olish (M-200)</span>
+            <span class="amount neg">-$4,200</span>
+          </div>
+          <div class="mock-item">
+            <span class="title">Buyurtmachidan to'lov</span>
+            <span class="amount">+$25,000</span>
+          </div>
+          <div class="mock-item">
+            <span class="title">Ishchilar maoshi (Iyun)</span>
+            <span class="amount neg">-$8,800</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features" id="features">
+    <div class="section-header">
+      <h3 style="background: linear-gradient(135deg, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Barcha asboblar bitta tizimda</h3>
+      <p>Qog'ozbozlik va chalkash Excel jadvallari bilan xayrlashing. Loyihangizning har bir jihati to'liq nazorat ostida.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card" onclick="openAuthModal('login')">
+        <div class="feature-icon-box">📊</div>
+        <h4>Moliya va Kassa</h4>
+        <p>Kirim-chiqim operatsiyalari, kassa hisobotlari va budjet monitoringi har soniyada yangilanib turadi.</p>
+      </div>
+      <div class="feature-card" onclick="openAuthModal('login')">
+        <div class="feature-icon-box">📦</div>
+        <h4>Ombor va Materiallar</h4>
+        <p>Materiallar qoldig'i, xarid so'rovlari va ombor kirimini QR-kodlar yordamida oson boshqaring.</p>
+      </div>
+      <div class="feature-card" onclick="openAuthModal('login')">
+        <div class="feature-icon-box">👷</div>
+        <h4>Davomat va Tabel</h4>
+        <p>Ishchilarning ish kunlarini, davomatini (tabel) va ish haqini avtomatlashtirilgan hisob-kitob qiling.</p>
+      </div>
+      <div class="feature-card" onclick="openAuthModal('login')">
+        <div class="feature-icon-box">🧠</div>
+        <h4>Aqlli AI Konsultant</h4>
+        <p>Anomaliyalarni aniqlash, kalendar rejalarni tuzish va tender tahlillarida sun'iy intellektdan maslahat oling.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Banner -->
+  <section class="stats-banner" id="stats">
+    <div>
+      <div class="stat-number">150+</div>
+      <div class="stat-label">Boshqarilayotgan obyektlar</div>
+    </div>
+    <div>
+      <div class="stat-number">$4.5M+</div>
+      <div class="stat-label">Nazorat qilingan budjet</div>
+    </div>
+    <div>
+      <div class="stat-number">12,000+</div>
+      <div class="stat-label">Tizimdagi ishchilar</div>
+    </div>
+    <div>
+      <div class="stat-number">99.9%</div>
+      <div class="stat-label">Tizim barqarorligi</div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section class="pricing" id="pricing">
+    <div class="section-header">
+      <h3 style="background: linear-gradient(135deg, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Loyiha o'lchamiga mos tariflar</h3>
+      <p>Sizga mos tarifni tanlang va qurilish biznesingizni bugunoq avtomatlashtiring.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="plan-name">Demo Trial</div>
+        <div class="plan-price">0 so'm <span>/ 14 kun</span></div>
+        <ul class="pricing-features">
+          <li><i data-lucide="check"></i> 1 ta faol obyekt</li>
+          <li><i data-lucide="check"></i> 10 tagacha ishchilar</li>
+          <li><i data-lucide="check"></i> Cheklangan AI yordami</li>
+          <li><i data-lucide="check"></i> Excel eksport</li>
+        </ul>
+        <button class="btn-secondary" style="margin-top:auto;" onclick="openAuthModal('register')">Bepul boshlash</button>
+      </div>
+      
+      <div class="pricing-card premium">
+        <div class="plan-name">Biznes Pro</div>
+        <div class="plan-price">$49 <span>/ oy</span></div>
+        <ul class="pricing-features">
+          <li><i data-lucide="check"></i> Cheksiz loyihalar</li>
+          <li><i data-lucide="check"></i> Cheksiz ishchilar va tabel</li>
+          <li><i data-lucide="check"></i> To'liq AI Konsultant</li>
+          <li><i data-lucide="check"></i> QR-kodli ombor tizimi</li>
+          <li><i data-lucide="check"></i> Excel & PDF hisobotlar</li>
+        </ul>
+        <button class="btn-primary" style="margin-top:auto;" onclick="openAuthModal('register')">Biznesni ulash</button>
+      </div>
+
+      <div class="pricing-card">
+        <div class="plan-name">Korporativ</div>
+        <div class="plan-price">Kelishilgan <span>narx</span></div>
+        <ul class="pricing-features">
+          <li><i data-lucide="check"></i> Barcha funksiyalar</li>
+          <li><i data-lucide="check"></i> Shaxsiy serverga o'rnatish</li>
+          <li><i data-lucide="check"></i> Shaxsiy menedjer va qo'llab-quvvatlash</li>
+          <li><i data-lucide="check"></i> 24/7 telefon orqali yordam</li>
+        </ul>
+        <button class="btn-secondary" style="margin-top:auto;" onclick="openAuthModal('register')">Biz bilan aloqa</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Global Footer -->
+  <footer>
+    <p>&copy; 2026 BuildFlow OS. Barcha huquqlar himoyalangan.</p>
+    <p>Premium Apple Design Concept</p>
+  </footer>
+
+  <!-- Auth Modal Overlay -->
+  <div class="modal-overlay" id="authModal">
+    <div class="auth-modal-card">
+      <button class="close-modal-btn" onclick="closeAuthModal()">
+        <i data-lucide="x" style="width:16px;height:16px;"></i>
+      </button>
+
+      <h2 style="font-size:24px; margin:0 0 8px 0; font-weight:700; text-align:center;">Xush kelibsiz!</h2>
+      <p style="color:var(--text-muted); font-size:14px; margin-bottom:24px; text-align:center;">Tizimga kirish yoki ro'yxatdan o'tish</p>
+      
+      <div class="tabs">
+        <button id="authTabLogin" class="tab-btn active" onclick="switchAuthTab('login')">Kirish</button>
+        <button id="authTabRegister" class="tab-btn" onclick="switchAuthTab('register')">Ro'yxatdan o'tish</button>
+      </div>
+      
+      <!-- Login Form -->
+      <div id="authLoginForm">
+        <label class="auth-label">Email manzili</label>
+        <input id="authLoginEmail" class="auth-input" type="email" placeholder="admin@buildflow.uz" value="admin@buildflow.uz">
+        
+        <label class="auth-label">Parol</label>
+        <input id="authLoginPassword" class="auth-input" type="password" placeholder="••••••••" value="admin123" style="margin-bottom: 24px;">
+        
+        <button class="auth-btn" style="background: var(--primary);" onclick="loginUser()">Tizimga Kirish</button>
+        
+        <div class="demo-info">
+          <strong>Demo Akkauntlar:</strong><br>
+          Founder/Admin: admin@buildflow.uz / admin123<br>
+          Buxgalter: account@buildflow.uz / account123<br>
+          Mijoz: client@buildflow.uz / client123
+        </div>
+      </div>
+      
+      <!-- Register Form -->
+      <div id="authRegisterForm" style="display:none;">
+        <label class="auth-label">Ism Familiya</label>
+        <input id="authRegName" class="auth-input" type="text" placeholder="Masalan: Alisher Karimov">
+        
+        <label class="auth-label">Email manzili</label>
+        <input id="authRegEmail" class="auth-input" type="email" placeholder="sizning@email.uz">
+        
+        <label class="auth-label">Lavozim (Rol)</label>
+        <select id="authRegRole" class="auth-input" style="background:#1e293b; color:white;">
+          <option value="admin">👑 Asoschi (Founder / SuperAdmin)</option>
+          <option value="director">Direktor</option>
+          <option value="prorab">Qurilish Boshlig'i (Prorab)</option>
+          <option value="accountant">Buxgalter / Kassa</option>
+          <option value="client">Mijoz / Buyurtmachi</option>
+        </select>
+        
+        <label class="auth-label">Parol (kamida 6 belgi)</label>
+        <input id="authRegPassword" class="auth-input" type="password" placeholder="••••••••" style="margin-bottom: 24px;">
+        
+        <button class="auth-btn" style="background: #10b981;" onclick="registerUser()">Ro'yxatdan O'tish</button>
+      </div>
+      
+      <div id="authErrorMsg" style="color:#ef4444; background:rgba(239, 68, 68, 0.1); border:1px solid rgba(239, 68, 68, 0.2); padding:12px; border-radius:8px; font-size:13px; text-align:center; margin-top:16px; display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    const SESSION_KEY = 'buildflow_session';
+    
+    window.onload = function() {
+      // Initialize Lucide Icons
+      lucide.createIcons();
+      
+      if (localStorage.getItem(SESSION_KEY)) {
+        window.location.href = 'app.html';
+      }
+    };
+
+    function openAuthModal(tab = 'login') {
+      document.getElementById('authModal').classList.add('active');
+      switchAuthTab(tab);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('active');
+    }
+
+    // Close modal on click outside
+    document.getElementById('authModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeAuthModal();
+      }
+    });
+
+    function switchAuthTab(tab) {
+      document.getElementById('authLoginForm').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('authRegisterForm').style.display = tab === 'register' ? 'block' : 'none';
+      
+      const btnLogin = document.getElementById('authTabLogin');
+      const btnReg = document.getElementById('authTabRegister');
+      
+      if (tab === 'login') {
+        btnLogin.classList.add('active');
+        btnReg.classList.remove('active');
+      } else {
+        btnReg.classList.add('active');
+        btnLogin.classList.remove('active');
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('authErrorMsg');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
+
+    function getDB() {
+      const data = localStorage.getItem('buildflow_auth_users');
+      if (!data) {
+        const defaults = [
+          { id: 'u1', name: 'Alisher (Asoschi)', email: 'admin@buildflow.uz', password: 'admin123', role: 'admin' },
+          { id: 'u2', name: 'Akmal (Buxgalter)', email: 'account@buildflow.uz', password: 'account123', role: 'accountant' },
+          { id: 'u3', name: 'Mijoz (VIP)', email: 'client@buildflow.uz', password: 'client123', role: 'client' }
+        ];
+        localStorage.setItem('buildflow_auth_users', JSON.stringify(defaults));
+        return defaults;
+      }
+      try {
+        const parsed = JSON.parse(data);
+        if (parsed && !Array.isArray(parsed) && parsed.users) {
+          return parsed.users;
+        }
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveDB(usersList) {
+      localStorage.setItem('buildflow_auth_users', JSON.stringify(usersList));
+    }
+
+    function loginUser() {
+      const email = document.getElementById('authLoginEmail').value.trim();
+      const pass = document.getElementById('authLoginPassword').value;
+      if (!email || !pass) return showError("Email va parolni kiriting");
+      
+      const users = getDB();
+      const user = users.find(u => u.email === email && u.password === pass);
+      
+      if (user) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ id: user.id, name: user.name, role: user.role, email: user.email }));
+        window.location.href = 'app.html';
+      } else {
+        showError("Email yoki parol noto'g'ri");
+      }
+    }
+
+    function registerUser() {
+      const name = document.getElementById('authRegName').value.trim();
+      const email = document.getElementById('authRegEmail').value.trim();
+      const role = document.getElementById('authRegRole').value;
+      const pass = document.getElementById('authRegPassword').value;
+      
+      if (!name || !email || !pass) return showError("Barcha maydonlarni to'ldiring");
+      if (pass.length < 6) return showError("Parol kamida 6 belgi bo'lishi kerak");
+      
+      const users = getDB();
+      if (users.find(u => u.email === email)) {
+        return showError("Bu email allaqachon ro'yxatdan o'tgan");
+      }
+      
+      const newUser = { id: 'u_' + Date.now(), name, email, role, password: pass };
+      users.push(newUser);
+      saveDB(users);
+      
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ id: newUser.id, name: newUser.name, role: newUser.role, email: newUser.email }));
+      window.location.href = 'app.html';
+    }
+  </script>
+</body>
+</html>
